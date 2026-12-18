@@ -219,7 +219,7 @@ async function tryRemembered(){
 }
 $("#lockForm").onsubmit = async e => {
   e.preventDefault(); $("#lockErr").textContent = ""; const btn = e.target.querySelector("button"); btn.disabled = true; btn.textContent = "Unlocking…";
-  try { await unlock($("#pw").value, $("#remember").checked); $("#pw").value = ""; await start(); }
+  try { await unlock($("#pw").value.trim(), $("#remember").checked); $("#pw").value = ""; await start(); }
   catch (err) { $("#lockErr").textContent = err.message; }
   btn.disabled = false; btn.textContent = "Unlock";
 };

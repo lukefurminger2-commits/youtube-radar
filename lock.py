@@ -36,7 +36,7 @@ class Lock:
             json.dump({"salt": b64(salt), "iter": ITER, "kdf": "PBKDF2-SHA256", "cipher": "AES-256-GCM of gzip(json)"},
                       open(p, "w"))
         self.root = root
-        self.aes = AESGCM(hashlib.pbkdf2_hmac("sha256", password.encode(), salt, ITER, 32))
+        self.aes = AESGCM(hashlib.pbkdf2_hmac("sha256", password.strip().encode(), salt, ITER, 32))
         # A tiny known file, so the web page (and every run) can tell at once if a password is wrong.
         if self.load("docs/data/check.enc.json", None) is None:
             self.save("docs/data/check.enc.json", {"ok": True})
