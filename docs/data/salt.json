@@ -1,0 +1,1 @@
+{"salt": "K1ZBWn9gBbKcldsYV9t5MA==", "iter": 310000, "kdf": "PBKDF2-SHA256", "cipher": "AES-256-GCM of gzip(json)"}
