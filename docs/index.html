@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Radar</title>
+<style>
+:root{--bg:#0f1115;--panel:#171a21;--line:#262b36;--text:#e7e9ee;--dim:#9aa1b0;--acc:#7c9cff;--good:#3ecf8e;--warn:#f5b84b;--bad:#ff6b6b;--r:12px}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:8px 14px;cursor:pointer}
+button:hover{border-color:var(--acc)}button.primary{background:var(--acc);border-color:var(--acc);color:#0b0d12;font-weight:600}
+button.small{padding:4px 9px;font-size:13px}button:disabled{opacity:.5;cursor:default}
+input,select,textarea{background:#0c0e12;border:1px solid var(--line);border-radius:9px;padding:8px 10px;width:100%}
+textarea{min-height:160px;resize:vertical;font-family:ui-monospace,Consolas,monospace;font-size:13px}
+label{display:block;color:var(--dim);font-size:13px;margin:12px 0 4px}
+a{color:var(--acc);text-decoration:none}
+.wrap{max-width:1100px;margin:0 auto;padding:16px}
+header{display:flex;gap:6px;align-items:center;flex-wrap:wrap;position:sticky;top:0;background:rgba(15,17,21,.92);backdrop-filter:blur(8px);padding:10px 16px;border-bottom:1px solid var(--line);z-index:5}
+header h1{font-size:17px;margin:0 12px 0 0}
+.tab{border:none;background:none;color:var(--dim);padding:8px 12px;border-radius:8px}.tab.on{background:var(--panel);color:var(--text)}
+.spacer{flex:1}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.lock{max-width:380px;margin:12vh auto}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.muted{color:var(--dim)}.small{font-size:13px}
+.err{color:var(--bad);margin-top:10px}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.filters label{margin:0 0 4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.vid{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column}
+.vid.seen{opacity:.55}
+.thumb{position:relative;aspect-ratio:16/9;background:#000}.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.badge{position:absolute;left:8px;top:8px;background:rgba(0,0,0,.8);padding:2px 8px;border-radius:6px;font-weight:700;font-size:13px}
+.badge.hot{background:var(--bad);color:#fff}.badge.new{background:var(--good);color:#06140d}
+.vid .body{padding:10px 12px;display:flex;flex-direction:column;gap:6px;flex:1}
+.vid .t{font-weight:600;line-height:1.3}
+.vid .meta{color:var(--dim);font-size:13px}
+.vid .acts{display:flex;gap:6px;margin-top:auto;flex-wrap:wrap}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:700;border:1px solid var(--line)}
+.v-busy{background:#3a1f22;color:#ff9b9b}.v-room{background:#173326;color:var(--good)}.v-old{background:#2f2a17;color:var(--warn)}
+.v-interest{background:#1d2540;color:var(--acc)}.v-unproven{background:#22252d;color:var(--dim)}
+table{width:100%;border-collapse:collapse}td,th{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{color:var(--dim);font-weight:500;font-size:13px}
+.res{margin-bottom:10px}.res summary{cursor:pointer;list-style:none;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.res summary::-webkit-details-marker{display:none}
+.res .vl{margin-top:10px;font-size:13px}.res .vl label{display:flex;gap:8px;align-items:flex-start;margin:6px 0;color:var(--text);font-size:13px}
+.res .vl input{width:auto;margin-top:3px}.off{opacity:.45}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#222838;border:1px solid var(--line);padding:10px 16px;border-radius:10px;z-index:9}
+.tier{width:64px}
+@media (max-width:600px){header h1{display:none}.wrap{padding:10px}td,th{padding:6px 4px}}
+</style>
+</head>
+<body>
+
+<div id="lockView" class="wrap">
+  <div class="card lock">
+    <h2 style="margin-top:0">Radar</h2>
+    <p class="muted small" id="lockMsg">Enter your password. It never leaves this device: the data is decrypted here in your browser.</p>
+    <form id="lockForm">
+      <input type="password" id="pw" autocomplete="current-password" placeholder="Password" autofocus>
+      <label class="row" style="color:var(--text)"><input type="checkbox" id="remember" style="width:auto"> Remember on this device</label>
+      <button class="primary" style="width:100%;margin-top:10px">Unlock</button>
+      <div class="err" id="lockErr"></div>
+    </form>
+  </div>
+</div>
+
+<div id="app" hidden>
+<header>
+  <h1>Radar</h1>
+  <button class="tab on" data-tab="radar">Radar</button>
+  <button class="tab" data-tab="test">Test ideas</button>
+  <button class="tab" data-tab="ideas">Ideas</button>
+  <button class="tab" data-tab="settings">Settings</button>
+  <span class="spacer"></span>
+  <button class="small" id="lockBtn" title="Lock">Lock</button>
+</header>
+
+<div class="wrap">
+  <!-- RADAR -->
+  <section id="t-radar">
+    <div class="row" style="margin-bottom:10px">
+      <div class="muted small" id="radarInfo">Loading…</div><span class="spacer"></span>
+      <select id="day" style="width:auto"></select>
+      <button class="small" id="brief">Brief for Claude</button>
+    </div>
+    <div class="filters">
+      <div><label>Search</label><input id="fq" placeholder="title or channel"></div>
+      <div><label>Show</label><select id="fshow"><option value="hot">Hottest</option><option value="new">New today</option><option value="small">Small / new channels</option><option value="all">Everything</option></select></div>
+      <div><label>Min score (× usual)</label><input id="fx" type="number" step="0.5" value="0"></div>
+      <div><label>Max age (days)</label><input id="fage" type="number" value="30"></div>
+      <div><label>Topic</label><select id="ftopic"><option value="on">Pokémon / Nintendo only</option><option value="all">Everything</option></select></div>
+      <div><label>Seen</label><select id="fseen"><option value="hide">Hide seen</option><option value="show">Show seen</option></select></div>
+    </div>
+    <div class="grid" id="grid"></div>
+    <p class="muted small" id="radarNotes"></p>
+  </section>
+
+  <!-- TEST -->
+  <section id="t-test" hidden>
+    <div class="card">
+      <div class="row"><b>Test ideas</b><span class="spacer"></span><span class="muted small">About 100 YouTube units per idea (your daily allowance is 10,000; the radar uses about 2,100)</span></div>
+      <label>One idea per line: <code>Title | search words</code> (search words optional)</label>
+      <textarea id="testIn" placeholder="The History of Soul Link Nuzlockes | soul link nuzlocke history"></textarea>
+      <div class="row" style="margin-top:10px">
+        <button class="primary" id="runTest">Run test on GitHub</button>
+        <span class="muted small" id="testStatus"></span>
+      </div>
+    </div>
+    <div class="row" style="margin:18px 0 10px"><b>Results</b><span class="spacer"></span><select id="runSel" style="width:auto"></select><button class="small" id="reloadTests">Refresh</button></div>
+    <p class="muted small">Untick videos that aren't really about the idea; the verdict updates. Rules: big = 100K+ views; recent = last 2 years. Busy = 3+ recent big videos · With room = 1–2 · Old supply = big but none recent · Some interest = a 20K+ video · Unproven = none. ⚠ = 3+ videos from the last year under 1,000 views. Score = views ÷ that channel's usual (median of its last 10 long videos).</p>
+    <div id="results"></div>
+  </section>
+
+  <!-- IDEAS -->
+  <section id="t-ideas" hidden>
+    <div class="row" style="margin-bottom:12px">
+      <input id="newIdea" placeholder="New idea title" style="flex:2;min-width:200px">
+      <input id="newQuery" placeholder="Search words (optional)" style="flex:1;min-width:150px">
+      <button class="primary" id="addIdea">Add</button>
+    </div>
+    <div class="row" style="margin-bottom:12px">
+      <input id="ideaQ" placeholder="Filter…" style="flex:1;min-width:150px">
+      <button class="small" id="testSel">Test ticked</button>
+      <button class="small" id="exportCsv">Export CSV</button>
+      <label class="small" style="margin:0"><button class="small" type="button" onclick="document.getElementById('importCsv').click()">Import CSV</button></label>
+      <input type="file" id="importCsv" accept=".csv,.txt" hidden>
+      <span class="spacer"></span><span class="muted small" id="ideaSaved"></span>
+    </div>
+    <div class="card" style="padding:0;overflow-x:auto"><table id="ideaTable"></table></div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="t-settings" hidden>
+    <div class="card" style="max-width:640px">
+      <label>Repository</label><input id="sRepo" placeholder="owner/youtube-radar">
+      <label>GitHub token (only needed to run tests and save ideas)</label>
+      <input id="sTok" type="password" placeholder="github_pat_…">
+      <p class="muted small">Make a <b>fine-grained</b> token at GitHub → Settings → Developer settings → Personal access tokens. Repository access: only this repository. Permissions: <b>Actions: Read and write</b>, <b>Contents: Read and write</b>. It's saved only on this device, encrypted with your password.</p>
+      <div class="row"><button class="primary" id="saveSet">Save</button><button id="forget">Forget this device</button></div>
+    </div>
+  </section>
+</div>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = n => n == null ? "–" : n >= 1e6 ? (n/1e6).toFixed(1).replace(/\.0$/,"")+"M" : n >= 1e3 ? Math.round(n/1e3)+"K" : String(n);
+const LS = { get:(k,d)=>{try{const v=localStorage.getItem("radar."+k);return v==null?d:JSON.parse(v)}catch{return d}},
+             set:(k,v)=>localStorage.setItem("radar."+k,JSON.stringify(v)), del:k=>localStorage.removeItem("radar."+k) };
+function toast(m, ms=2600){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(t._h);t._h=setTimeout(()=>t.hidden=true,ms)}
+
+/* ---------- crypto: PBKDF2-SHA256 (310k) -> AES-256-GCM of gzip(json), same as lock.py ---------- */
+const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+const b64e = b => { let s=""; const a=new Uint8Array(b); for (let i=0;i<a.length;i+=0x8000) s+=String.fromCharCode.apply(null,a.subarray(i,i+0x8000)); return btoa(s); };
+async function pipe(bytes, stream){ return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer()); }
+let KEY = null, SALT = null;
+async function deriveKey(pw, salt, iter){
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({name:"PBKDF2", hash:"SHA-256", salt, iterations:iter}, base, {name:"AES-GCM", length:256}, true, ["encrypt","decrypt"]);
+}
+async function dec(blob, key=KEY){
+  const raw = await crypto.subtle.decrypt({name:"AES-GCM", iv:b64d(blob.iv)}, key, b64d(blob.ct));
+  return JSON.parse(new TextDecoder().decode(await pipe(raw, new DecompressionStream("gzip"))));
+}
+async function enc(obj){
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const gz = await pipe(new TextEncoder().encode(JSON.stringify(obj)), new CompressionStream("gzip"));
+  return {v:1, iv:b64e(iv), ct:b64e(await crypto.subtle.encrypt({name:"AES-GCM", iv}, KEY, gz))};
+}
+
+/* ---------- settings + GitHub ---------- */
+let S = {repo:"", token:""};
+function guessRepo(){ const h=location.hostname, p=location.pathname.split("/").filter(Boolean);
+  return h.endsWith(".github.io") && p[0] ? h.split(".")[0]+"/"+p[0] : ""; }
+async function loadSettings(){ const b=LS.get("settings",null); S = b ? await dec(b).catch(()=>({})) : {}; S.repo = S.repo || guessRepo(); S.token = S.token || ""; }
+async function saveSettings(){ LS.set("settings", await enc(S)); }
+async function gh(path, opt={}){
+  const r = await fetch("https://api.github.com/repos/"+S.repo+path, {...opt, headers:{Accept:"application/vnd.github+json", Authorization:"Bearer "+S.token, "X-GitHub-Api-Version":"2022-11-28", ...(opt.headers||{})}});
+  if (!r.ok && r.status !== 404) throw new Error("GitHub said "+r.status+": "+(await r.text()).slice(0,200));
+  return r;
+}
+// Read a data file. With a token: straight from the repo (always the newest). Without: from this site.
+async function getData(path){
+  if (S.token && S.repo){
+    const r = await gh("/contents/"+path+"?ref=main&t="+Date.now(), {headers:{Accept:"application/vnd.github.raw+json"}});
+    return r.status === 404 ? null : r.json();
+  }
+  const r = await fetch(path.replace(/^docs\//,"")+"?t="+Date.now(), {cache:"no-store"});
+  return r.ok ? r.json() : null;
+}
+async function getEnc(path){ const b = await getData(path); return b ? dec(b) : null; }
+
+/* ---------- lock screen ---------- */
+async function unlock(pw, remember){
+  const meta = await fetch("data/salt.json?t="+Date.now(), {cache:"no-store"}).then(r=>r.ok?r.json():null).catch(()=>null);
+  if (!meta) throw new Error("No encrypted data yet. Add the RADAR_PASSWORD secret and run the radar once (see the README).");
+  SALT = meta;
+  const key = await deriveKey(pw, b64d(meta.salt), meta.iter);
+  const check = await fetch("data/check.enc.json?t="+Date.now(), {cache:"no-store"}).then(r=>r.ok?r.json():null);
+  if (check) { try { await dec(check, key); } catch { throw new Error("Wrong password."); } }
+  KEY = key;
+  if (remember) LS.set("key", {salt:meta.salt, raw:b64e(await crypto.subtle.exportKey("raw", key))});
+}
+async function tryRemembered(){
+  const k = LS.get("key", null); if (!k) return false;
+  try {
+    const key = await crypto.subtle.importKey("raw", b64d(k.raw), "AES-GCM", true, ["encrypt","decrypt"]);
+    const check = await fetch("data/check.enc.json?t="+Date.now(), {cache:"no-store"}).then(r=>r.ok?r.json():null);
+    if (check) await dec(check, key);
+    KEY = key; return true;
+  } catch { LS.del("key"); return false; }
+}
+$("#lockForm").onsubmit = async e => {
+  e.preventDefault(); $("#lockErr").textContent = ""; const btn = e.target.querySelector("button"); btn.disabled = true; btn.textContent = "Unlocking…";
+  try { await unlock($("#pw").value, $("#remember").checked); $("#pw").value = ""; await start(); }
+  catch (err) { $("#lockErr").textContent = err.message; }
+  btn.disabled = false; btn.textContent = "Unlock";
+};
+function lockNow(){ KEY = null; S = {}; RADAR = null; $("#app").hidden = true; $("#lockView").hidden = false; }
+$("#lockBtn").onclick = () => { LS.del("key"); lockNow(); };
+
+/* ---------- tabs ---------- */
+document.querySelectorAll(".tab").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll("section").forEach(s => s.hidden = s.id !== "t-"+b.dataset.tab);
+  LS.set("tab", b.dataset.tab);
+});
+
+/* ---------- radar ---------- */
+let RADAR = null; const seen = new Set(LS.get("seen", []));
+const todayStr = () => new Date().toISOString().slice(0,10);
+async function loadRadar(day){
+  $("#radarInfo").textContent = "Loading…";
+  RADAR = day ? await getEnc("docs/data/history/"+day+".enc.json") : await getEnc("docs/data/latest.enc.json");
+  if (!RADAR) { $("#radarInfo").textContent = "No radar results yet: they appear after the next daily run."; $("#grid").innerHTML=""; return; }
+  const g = RADAR.generated.slice(0,10);
+  $("#radarInfo").textContent = `${g} · ${RADAR.searches} searches · ${RADAR.channels_checked} channels checked · ${RADAR.videos.length} videos`;
+  $("#radarNotes").textContent = (RADAR.notes||[]).join(" ");
+  renderRadar();
+}
+async function loadDays(){
+  const sel = $("#day"); sel.innerHTML = '<option value="">Latest</option>';
+  if (!(S.token && S.repo)) return;
+  try { const r = await gh("/contents/docs/data/history?ref=main"); if (r.status===404) return;
+    (await r.json()).map(f=>f.name.replace(".enc.json","")).sort().reverse().forEach(d => sel.insertAdjacentHTML("beforeend", `<option>${esc(d)}</option>`));
+  } catch {}
+}
+function filtered(){
+  if (!RADAR) return [];
+  const q = $("#fq").value.toLowerCase(), mx = +$("#fx").value||0, age = +$("#fage").value||999, show = $("#fshow").value;
+  const gen = RADAR.generated.slice(0,10);
+  return RADAR.videos.filter(v =>
+    ($("#ftopic").value === "all" || v.on_topic) &&
+    ($("#fseen").value === "show" || !seen.has(v.id)) &&
+    (!q || (v.title+" "+v.channel_name).toLowerCase().includes(q)) &&
+    (!mx || (v.x||0) >= mx) && v.age <= age &&
+    (show === "all" || show === "hot" ? true : show === "new" ? v.first_seen === gen : (v.small_channel || v.x == null)) &&
+    (show !== "hot" || v.age <= 14));
+}
+function renderRadar(){
+  const list = filtered(), gen = RADAR ? RADAR.generated.slice(0,10) : "";
+  $("#grid").innerHTML = list.length ? list.slice(0,200).map(v => `
+    <div class="vid ${seen.has(v.id)?"seen":""}" data-id="${esc(v.id)}">
+      <a class="thumb" href="${esc(v.url)}" target="_blank" rel="noopener"><img loading="lazy" src="${esc(v.thumb || `https://i.ytimg.com/vi/${v.id}/mqdefault.jpg`)}" alt="">
+        <span class="badge ${v.x>=5?"hot":v.x==null?"new":""}">${v.x ? v.x.toFixed(1)+"×" : "new ch"}</span></a>
+      <div class="body">
+        <a class="t" href="${esc(v.url)}" target="_blank" rel="noopener">${esc(v.title)}</a>
+        <div class="meta">${esc(v.channel_name)} · ${fmt(v.views)} views · ${v.age}d${v.median?` · usual ${fmt(v.median)}`:""}${v.first_seen===gen?" · <b style='color:var(--good)'>new</b>":""}</div>
+        <div class="acts"><button class="small" data-act="seen">${seen.has(v.id)?"Unsee":"Seen"}</button><button class="small" data-act="idea">+ Idea</button></div>
+      </div></div>`).join("") : '<p class="muted">Nothing matches these filters.</p>';
+}
+$("#grid").onclick = e => {
+  const b = e.target.closest("button"); if (!b) return; const id = b.closest(".vid").dataset.id; const v = RADAR.videos.find(x=>x.id===id);
+  if (b.dataset.act === "seen") { seen.has(id) ? seen.delete(id) : seen.add(id); LS.set("seen", [...seen].slice(-5000)); renderRadar(); }
+  if (b.dataset.act === "idea") { addIdea({title:"Repackage: "+v.title, query:"", note:`From radar: ${v.channel_name}, ${fmt(v.views)} views${v.x?`, ${v.x}× usual`:""} ${v.url}`}); toast("Added to Ideas"); }
+};
+["#fq","#fx","#fage","#fshow","#ftopic","#fseen"].forEach(s => $(s).addEventListener("input", () => { LS.set("f"+s, $(s).value); renderRadar(); }));
+$("#day").onchange = () => loadRadar($("#day").value);
+$("#brief").onclick = async () => {
+  const list = filtered().slice(0,25);
+  const txt = `Radar brief, ${RADAR.generated.slice(0,10)} (real YouTube data; score = views ÷ the channel's median of its last 10 long videos).\n\n` +
+    list.map((v,i)=>`${i+1}. "${v.title}" | ${v.channel_name} | ${v.views.toLocaleString()} views | ${v.x?v.x+"× usual":"channel too new to score"} | ${v.age} days old | ${v.url}`).join("\n") +
+    `\n\nUsing only this data: which of these show a pattern I could repackage for my Pokémon channel (script-based, no gameplay footage needed)? Mark every claim DATA or GUESS.`;
+  await navigator.clipboard.writeText(txt).then(()=>toast("Brief copied: paste it into Claude"), ()=>prompt("Copy this:", txt));
+};
+
+/* ---------- test ideas ---------- */
+let TESTS = {runs:[]}, OPEN = new Set(), ORDER = {}; const keepOv = LS.get("keep", {});
+function verdictOf(vs){
+  const big = vs.filter(v=>v.views>=1e5), rb = big.filter(v=>v.age!=null && v.age<=730), tiny = vs.filter(v=>v.views<1000 && v.age!=null && v.age<=365);
+  const verd = rb.length>=3 ? "busy" : rb.length ? "with room" : big.length ? "old supply" : vs.some(v=>v.views>=2e4) ? "some interest" : "unproven";
+  return {verd, big:big.length, rb:rb.length, flag:tiny.length>=3};
+}
+const vClass = v => ({"busy":"v-busy","with room":"v-room","old supply":"v-old","some interest":"v-interest","unproven":"v-unproven"}[v]);
+const isKept = (run, i, v) => { const k = run.generated+"|"+i+"|"+v.id; return k in keepOv ? keepOv[k] : v.keep; };
+async function loadTests(selectReq){
+  try { TESTS = (await getEnc("docs/data/tests.enc.json")) || {runs:[]}; } catch(e){ toast(e.message); }
+  const sel = $("#runSel");
+  ORDER = {};
+  sel.innerHTML = TESTS.runs.map((r,i)=>`<option value="${i}">${esc(r.generated.replace("T"," ").slice(0,16))} · ${r.results.length} ideas</option>`).join("") || "<option>No tests yet</option>";
+  if (selectReq) { const i = TESTS.runs.findIndex(r=>r.req===selectReq); if (i>=0) sel.value = i; }
+  renderTests();
+}
+function renderTests(){
+  const run = TESTS.runs[+$("#runSel").value||0]; if (!run) { $("#results").innerHTML = ""; return; }
+  const rows = run.results.map((r,i) => {
+    const kept = r.videos.filter(v=>isKept(run,i,v)), vd = verdictOf(kept);
+    const top = [...kept].sort((a,b)=>b.views-a.views).slice(0,3);
+    return {r, i, vd, top, order:{"with room":0,"some interest":1,"old supply":2,"unproven":3,"busy":4}[vd.verd]};
+  });
+  // Sort once per run (best first); keep that order while boxes are ticked so cards don't jump.
+  if (ORDER.run !== run.generated) ORDER = {run:run.generated, ids:[...rows].sort((a,b)=>a.order-b.order || b.vd.rb-a.vd.rb).map(x=>x.i)};
+  rows.sort((a,b)=>ORDER.ids.indexOf(a.i)-ORDER.ids.indexOf(b.i));
+  $("#results").innerHTML = (run.not_tested?.length ? `<p class="err">Stopped early (YouTube allowance). Not tested: ${run.not_tested.map(x=>esc(x.title)).join("; ")}</p>` : "") +
+   rows.map(({r,i,vd,top}) => `<details class="card res" data-i="${i}" ${OPEN.has(i)?"open":""}><summary>
+      <span class="pill ${vClass(vd.verd)}">${vd.verd}</span>${vd.flag?'<span title="3+ recent videos under 1,000 views">⚠</span>':""}
+      <b>${esc(r.title)}</b><span class="muted small">${vd.big} big · ${vd.rb} recent big · top: ${top.map(v=>fmt(v.views)+(v.x?` (${v.x}×)`:"")).join(", ")||"–"}</span></summary>
+      <div class="vl"><div class="muted">Searched: “${esc(r.query)}”. Tick = counts towards the verdict.</div>
+      ${r.videos.map(v=>`<label class="${isKept(run,i,v)?"":"off"}"><input type="checkbox" data-run="${esc(run.generated)}" data-i="${i}" data-id="${esc(v.id)}" ${isKept(run,i,v)?"checked":""} ${v.short?"disabled":""}>
+        <span><a href="https://www.youtube.com/watch?v=${esc(v.id)}" target="_blank" rel="noopener">${esc(v.title)}</a>
+        <span class="muted"> · ${esc(v.channel)} · ${fmt(v.views)} · ${esc(v.posted)}${v.short?" · Short (not counted)":""}${v.x?` · ${v.x}× usual`:""}</span></span></label>`).join("")}
+      <div class="row" style="margin-top:8px"><button class="small" data-add="${i}">+ Add to Ideas</button></div></div></details>`).join("");
+}
+$("#results").addEventListener("change", e => { const c = e.target; if (!c.dataset.id) return;
+  keepOv[c.dataset.run+"|"+c.dataset.i+"|"+c.dataset.id] = c.checked; LS.set("keep", keepOv);
+  OPEN = new Set([...document.querySelectorAll(".res[open]")].map(d=>+d.dataset.i)); renderTests(); });
+$("#results").addEventListener("click", e => { const b = e.target.closest("[data-add]"); if (!b) return;
+  const run = TESTS.runs[+$("#runSel").value||0], r = run.results[+b.dataset.add]; const kept = r.videos.filter(v=>isKept(run,+b.dataset.add,v));
+  addIdea({title:r.title, query:r.query, note:`Tested ${run.generated.slice(0,10)}: ${verdictOf(kept).verd}`}); toast("Added to Ideas"); });
+$("#runSel").onchange = () => { OPEN = new Set(); renderTests(); };
+$("#reloadTests").onclick = () => loadTests();
+function parseIdeas(text){ return text.split(/\n/).map(l=>l.trim()).filter(Boolean).map(l=>{ const [t,...q]=l.split("|"); return {title:t.trim(), query:(q.join("|").trim()||t.trim())}; }); }
+$("#runTest").onclick = async () => {
+  const ideas = parseIdeas($("#testIn").value);
+  if (!ideas.length) return toast("Add at least one idea");
+  if (!S.token) return toast("Add a GitHub token in Settings first");
+  if (ideas.length > 80 && !confirm(`${ideas.length} ideas is about ${ideas.length*100} units, more than most of a day's allowance. Go ahead?`)) return;
+  const req = crypto.randomUUID(), btn = $("#runTest"), st = $("#testStatus"); btn.disabled = true;
+  try {
+    st.textContent = "Sending (encrypted)…";
+    const since = new Date(Date.now()-60000).toISOString();
+    await gh("/actions/workflows/test.yml/dispatches", {method:"POST", body:JSON.stringify({ref:"main", inputs:{payload:JSON.stringify(await enc({req, ideas}))}})});
+    st.textContent = "Queued on GitHub…"; let run = null;
+    for (let t=0; t<120; t++) {
+      await new Promise(r=>setTimeout(r, 8000));
+      const runs = (await (await gh(`/actions/workflows/test.yml/runs?event=workflow_dispatch&created=>${since}&per_page=5`)).json()).workflow_runs || [];
+      run = runs[0];
+      if (!run) continue;
+      st.textContent = run.status === "completed" ? "Finished" : `Running on GitHub (${run.status})… about ${Math.ceil(ideas.length*3/60)+1} min`;
+      if (run.status === "completed") break;
+    }
+    if (run?.conclusion !== "success") throw new Error("The test job failed. Open the repo's Actions tab to see why.");
+    await loadTests(req); st.textContent = "Done."; toast("Results ready");
+  } catch (e) { st.textContent = e.message; }
+  btn.disabled = false;
+};
+
+/* ---------- idea bank (docs/data/ideas.enc.json) ---------- */
+let IDEAS = [], ideasSha = null, saveTimer = null;
+async function loadIdeas(){
+  IDEAS = LS.get("ideasCache", null) ? await dec(LS.get("ideasCache")).catch(()=>[]) : [];
+  if (S.token && S.repo) { try {
+    const r = await gh("/contents/docs/data/ideas.enc.json?ref=main&t="+Date.now());
+    if (r.status !== 404) { const j = await r.json(); ideasSha = j.sha; IDEAS = await dec(JSON.parse(atob(j.content.replace(/\n/g,"")))); }
+  } catch(e){ toast(e.message); } }
+  else { const b = await getData("docs/data/ideas.enc.json").catch(()=>null); if (b) IDEAS = await dec(b); }
+  renderIdeas();
+}
+function queueSave(){
+  LS.set("ideasDirty", true); $("#ideaSaved").textContent = "Saving…"; clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveIdeas, 1200);
+}
+async function saveIdeas(){
+  const blob = await enc(IDEAS); LS.set("ideasCache", blob);
+  if (!S.token) { $("#ideaSaved").textContent = "Saved on this device only (add a token in Settings to keep it in the repo)"; return; }
+  try {
+    const r = await gh("/contents/docs/data/ideas.enc.json", {method:"PUT", body:JSON.stringify({message:"Ideas", content:btoa(JSON.stringify(blob)), sha:ideasSha||undefined, branch:"main"})});
+    if (r.status === 409 || r.status === 422) { ideasSha = null; const g = await gh("/contents/docs/data/ideas.enc.json?ref=main"); if (g.ok) ideasSha = (await g.json()).sha; return saveIdeas(); }
+    ideasSha = (await r.json()).content.sha; LS.del("ideasDirty"); $("#ideaSaved").textContent = "Saved";
+  } catch(e){ $("#ideaSaved").textContent = "Not saved: "+e.message; }
+}
+function addIdea(o){ IDEAS.unshift({id:crypto.randomUUID(), title:o.title, query:o.query||"", tier:o.tier||"", note:o.note||"", added:todayStr()}); renderIdeas(); queueSave(); }
+function renderIdeas(){
+  const q = $("#ideaQ").value.toLowerCase();
+  const list = IDEAS.filter(i => !q || (i.title+" "+i.note+" "+i.tier).toLowerCase().includes(q));
+  $("#ideaTable").innerHTML = `<tr><th style="width:28px"><input type="checkbox" id="allIdeas" style="width:auto"></th><th>Idea</th><th>Tier</th><th>Note</th><th></th></tr>` +
+    (list.length ? list.map(i => `<tr data-id="${esc(i.id)}"><td><input type="checkbox" class="pick" style="width:auto"></td>
+      <td><div contenteditable="true" data-f="title">${esc(i.title)}</div><div class="muted small" contenteditable="true" data-f="query" title="search words">${esc(i.query)}</div></td>
+      <td><select class="tier" data-f="tier">${["","A","B","C","Drop"].map(t=>`<option ${t===i.tier?"selected":""}>${t}</option>`).join("")}</select></td>
+      <td><div contenteditable="true" data-f="note" class="small">${esc(i.note)}</div><div class="muted small">${esc(i.added||"")}</div></td>
+      <td><button class="small" data-del>✕</button></td></tr>`).join("") : `<tr><td colspan="5" class="muted">No ideas yet. Add one above, or Import CSV.</td></tr>`);
+}
+$("#ideaTable").addEventListener("focusout", e => { const f = e.target.dataset?.f; if (!f || e.target.tagName==="SELECT") return;
+  const i = IDEAS.find(x=>x.id===e.target.closest("tr").dataset.id); const v = e.target.innerText.trim(); if (i && i[f]!==v) { i[f]=v; queueSave(); } });
+$("#ideaTable").addEventListener("change", e => {
+  if (e.target.id === "allIdeas") return document.querySelectorAll(".pick").forEach(c=>c.checked=e.target.checked);
+  if (e.target.dataset.f === "tier") { const i = IDEAS.find(x=>x.id===e.target.closest("tr").dataset.id); i.tier = e.target.value; queueSave(); } });
+$("#ideaTable").addEventListener("click", e => { if (!e.target.closest("[data-del]")) return; const id = e.target.closest("tr").dataset.id;
+  const i = IDEAS.find(x=>x.id===id); if (confirm(`Delete “${i.title}”?`)) { IDEAS = IDEAS.filter(x=>x.id!==id); renderIdeas(); queueSave(); } });
+$("#ideaQ").oninput = renderIdeas;
+$("#addIdea").onclick = () => { const t = $("#newIdea").value.trim(); if (!t) return; addIdea({title:t, query:$("#newQuery").value.trim()}); $("#newIdea").value = $("#newQuery").value = ""; };
+$("#newIdea").onkeydown = e => { if (e.key === "Enter") $("#addIdea").click(); };
+$("#testSel").onclick = () => {
+  const ids = [...document.querySelectorAll(".pick:checked")].map(c=>c.closest("tr").dataset.id);
+  if (!ids.length) return toast("Tick some ideas first");
+  $("#testIn").value = IDEAS.filter(i=>ids.includes(i.id)).map(i=>i.query ? `${i.title} | ${i.query}` : i.title).join("\n");
+  document.querySelector('.tab[data-tab="test"]').click();
+};
+const csvCell = s => /[",\n]/.test(s) ? `"${String(s).replace(/"/g,'""')}"` : String(s);
+$("#exportCsv").onclick = () => {
+  const csv = "title,query,tier,note,added\n" + IDEAS.map(i=>[i.title,i.query,i.tier,i.note,i.added].map(x=>csvCell(x||"")).join(",")).join("\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff"+csv], {type:"text/csv"})); a.download = `ideas-${todayStr()}.csv`; a.click();
+};
+function parseCsv(t){ const rows=[]; let row=[], cell="", q=false;
+  for (let i=0;i<t.length;i++){ const c=t[i];
+    if (q){ if (c==='"' && t[i+1]==='"'){cell+='"';i++} else if (c==='"') q=false; else cell+=c; }
+    else if (c==='"') q=true; else if (c===','){row.push(cell);cell=""} else if (c==='\n'){row.push(cell);rows.push(row);row=[];cell=""} else if (c!=='\r') cell+=c; }
+  if (cell||row.length){row.push(cell);rows.push(row)} return rows; }
+$("#importCsv").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return; const text = (await f.text()).replace(/^\ufeff/,"");
+  const rows = parseCsv(text); const head = rows[0].map(h=>h.trim().toLowerCase()); const col = n => head.indexOf(n);
+  const hasHead = col("title") >= 0; const body = hasHead ? rows.slice(1) : rows; const have = new Set(IDEAS.map(i=>i.title.toLowerCase()));
+  let n = 0;
+  for (const r of body) { const get = k => hasHead && col(k)>=0 ? (r[col(k)]||"").trim() : ""; const title = hasHead ? get("title") : (r[0]||"").trim();
+    if (!title || have.has(title.toLowerCase())) continue; have.add(title.toLowerCase());
+    IDEAS.push({id:crypto.randomUUID(), title, query:get("query"), tier:get("tier"), note:get("note"), added:get("added")||todayStr()}); n++; }
+  e.target.value = ""; renderIdeas(); queueSave(); toast(`Imported ${n} ideas`);
+};
+
+/* ---------- settings ---------- */
+$("#saveSet").onclick = async () => { S.repo = $("#sRepo").value.trim().replace(/^https?:\/\/github.com\//,"").replace(/\.git$/,""); S.token = $("#sTok").value.trim(); await saveSettings(); toast("Saved"); start(); };
+$("#forget").onclick = () => { if (!confirm("Remove the saved password, token and cached ideas from this device?")) return;
+  Object.keys(localStorage).filter(k=>k.startsWith("radar.")).forEach(k=>localStorage.removeItem(k)); lockNow(); };
+
+/* ---------- start ---------- */
+async function start(){
+  $("#lockView").hidden = true; $("#app").hidden = false;
+  await loadSettings(); $("#sRepo").value = S.repo; $("#sTok").value = S.token;
+  ["#fq","#fx","#fage","#fshow","#ftopic","#fseen"].forEach(s => { const v = LS.get("f"+s, null); if (v != null) $(s).value = v; });
+  const tab = LS.get("tab", "radar"); document.querySelector(`.tab[data-tab="${tab}"]`)?.click();
+  await Promise.all([loadRadar().catch(e=>$("#radarInfo").textContent=e.message), loadDays(), loadTests(), loadIdeas()]);
+  if (LS.get("ideasDirty", false) && S.token) saveIdeas();
+}
+(async () => {
+  if (!window.crypto?.subtle || !window.DecompressionStream) { $("#lockMsg").textContent = "This browser is too old for the encrypted page. Use a current Chrome, Edge, Safari or Firefox."; return; }
+  if (await tryRemembered()) start();
+})();
+</script>
+</body>

@@ -1,0 +1,244 @@
+{
+ "about": "Settings for the daily radar. Edit freely: queries are searched once per run, each costing 100 YouTube units.",
+ "queries": [
+  "pokemon lore",
+  "pokemon history",
+  "pokemon theory",
+  "pokemon nuzlocke",
+  "hardest pokemon challenge",
+  "pokemon hardcore nuzlocke",
+  "pokemon rom hack",
+  "competitive pokemon",
+  "pokemon vgc",
+  "smogon",
+  "pokemon champions",
+  "pokemon leak",
+  "pokemon game freak",
+  "pokemon controversy",
+  "pokemon cut content",
+  "pokemon gym leaders",
+  "pokemon cards",
+  "pokemon go",
+  "pokemon explained",
+  "nintendo history"
+ ],
+ "recent_days": 7,
+ "duration_rotation": [
+  "medium",
+  "long"
+ ],
+ "unit_budget": 3000,
+ "max_age_days": 30,
+ "min_x": 1.5,
+ "min_views": 10000,
+ "min_median": 1000,
+ "min_basis": 5,
+ "include_shorts": false,
+ "english_only": true,
+ "unscored_min_views": 50000,
+ "keep": 400,
+ "max_channels": 2500,
+ "keywords": "pok[eé]mon|pokemon|nuzlocke|pikachu|game freak|smogon|vgc|kanto|johto|hoenn|sinnoh|unova|kalos|alola|galar|paldea|nintendo|zelda|gym leader|elite four|ironmon|kaizo|shiny|legendary|eevee|charizard|mewtwo|gengar",
+ "seed_channels": [
+  {
+   "id": "UCsoMNUy0dPoFRAPcOjvdLTQ",
+   "name": "Anthony Padilla HIGHLIGHTS"
+  },
+  {
+   "id": "UCECZ_6cWLN8C9AnReEZ0CDA",
+   "name": "Big Yellow"
+  },
+  {
+   "id": "UC-tIwhZwjGMTCEBUVuAG5fA",
+   "name": "blunder"
+  },
+  {
+   "id": "UC9udWH2CdGGarGU390hr85g",
+   "name": "Byonemil"
+  },
+  {
+   "id": "UCBC9V-25cmvAzniaPZYMSrw",
+   "name": "Captain Kidd"
+  },
+  {
+   "id": "UCLJnBT-U0CI_ldF2E-FpwdQ",
+   "name": "cecilily"
+  },
+  {
+   "id": "UCcm0zEOKLH4wVECHPHcJBqw",
+   "name": "Charliemew2"
+  },
+  {
+   "id": "UCdR72PFcBdUliGDsYUadqCw",
+   "name": "Crunchybagels"
+  },
+  {
+   "id": "UCYoTO-akZCsiusTe4rBxfhA",
+   "name": "CybertronVGC"
+  },
+  {
+   "id": "UC6_wJWaKjdTnDmVY1QuH_yQ",
+   "name": "Daevid"
+  },
+  {
+   "id": "UCDGbmCxt2CEZAsDh1CiWXsQ",
+   "name": "False Swipe Gaming"
+  },
+  {
+   "id": "UCafUROpMgVNW7lGz5rWaGOA",
+   "name": "Famous Pokemon"
+  },
+  {
+   "id": "UCpnMRfIF09B3cmO2_asIV4g",
+   "name": "Freezai"
+  },
+  {
+   "id": "UCMHBFutWRgHGCZtN_XHvmNQ",
+   "name": "Heff"
+  },
+  {
+   "id": "UCGwu0nbY2wSkW8N-cghnLpA",
+   "name": "JaidenAnimations"
+  },
+  {
+   "id": "UCSNdD6WdJ5z2WwGgYSw81Cg",
+   "name": "Jimothy Cool"
+  },
+  {
+   "id": "UC2Egt30phfTNZO5Yxb-sbyw",
+   "name": "ManyKudos"
+  },
+  {
+   "id": "UCG1TjxtZr9qCOSPRAIbPk9A",
+   "name": "MorePatterrz"
+  },
+  {
+   "id": "UC1ySBd87GHjG4HbDu2xE9xA",
+   "name": "Moxi"
+  },
+  {
+   "id": "UCaKQ-Ak6lPnA9DGB2fd0sJw",
+   "name": "Mr. Fruit Pokemon"
+  },
+  {
+   "id": "UCFFfGA991VRR4U8FNNs72Qg",
+   "name": "MythosOfGaming"
+  },
+  {
+   "id": "UC88YGv6fB1a-SuOTcyiRZRw",
+   "name": "Nuzlocke History Bla Bla Serpent"
+  },
+  {
+   "id": "UCNki4tdtDzrZLUyW18_ppoQ",
+   "name": "PaPaSea"
+  },
+  {
+   "id": "UCtvCNsgHX8UBifdfd3LRuRA",
+   "name": "Paps"
+  },
+  {
+   "id": "UCzdwpmT2GtWcziITl0I0tYA",
+   "name": "Patterrz"
+  },
+  {
+   "id": "UCvjsnl6wNtVIm0i1sCpN9Uw",
+   "name": "pChal"
+  },
+  {
+   "id": "UCsg5gl1eRFg-f8Zln5132Og",
+   "name": "pChal Clips"
+  },
+  {
+   "id": "UCDOS_p-0irszSRenQ21qYSg",
+   "name": "PEAK Verlisify"
+  },
+  {
+   "id": "UCimuIKQp7_Wlk9lcoSgtaFA",
+   "name": "Play Pokémon"
+  },
+  {
+   "id": "UCbXuFrNGSKcmZY_5DwYz4Ew",
+   "name": "pokeaimMD"
+  },
+  {
+   "id": "UCy2lVVTJwR4m194kQYso1Tg",
+   "name": "Psychoplasm"
+  },
+  {
+   "id": "UC44VzoIsuOq9dpBy4acJgYw",
+   "name": "Purplecliffe Clips"
+  },
+  {
+   "id": "UCUV4fC_HlxFe_Fwlybh2XiA",
+   "name": "Ray Rizzo"
+  },
+  {
+   "id": "UCtinjbOUj6cfqvm8mPcYk-w",
+   "name": "SilphSpectre"
+  },
+  {
+   "id": "UC8k4zJooP9gnqMSZTY-QdVQ",
+   "name": "Skraw! VGC"
+  },
+  {
+   "id": "UCQmzgjEb7X6--w7CSE1erJg",
+   "name": "Slimecicle"
+  },
+  {
+   "id": "UC0VVYtw21rg2cokUystu2Dw",
+   "name": "SmallAnt"
+  },
+  {
+   "id": "UCBFcudcff2lox75fDWAHAFA",
+   "name": "SnoozeVGC and Ze Banded"
+  },
+  {
+   "id": "UCmiTlQWkt0ffNIJGvLLpjjA",
+   "name": "Squerk"
+  },
+  {
+   "id": "UCid9DssdW6-yxUNl3_aba6A",
+   "name": "Tama Hero"
+  },
+  {
+   "id": "UC_0e1271DHhRyiDIuX6B6aQ",
+   "name": "ThatGuyGlen"
+  },
+  {
+   "id": "UCUqLwBXfSeA4auWIX1ZLZJw",
+   "name": "The Grim Kleaper"
+  },
+  {
+   "id": "UCBbz9KXNvxpEQsYBmIHl7KQ",
+   "name": "TheAlbhinoRhino"
+  },
+  {
+   "id": "UCTUMam4bUNLz8mdPcaFiBpg",
+   "name": "TheAuraGuardian"
+  },
+  {
+   "id": "UCNaCw0oH7Vtc0VuZudSZSMw",
+   "name": "TheDelybird"
+  },
+  {
+   "id": "UCUIJFJJLhxIrZVdAVdwL3bQ",
+   "name": "TheJWittz"
+  },
+  {
+   "id": "UCgW9B6uFUGzlAFjKpCHNXnw",
+   "name": "Tyranno"
+  },
+  {
+   "id": "UCKOnM_lSgM8vlw9MTM2J7Hw",
+   "name": "Verlisify"
+  },
+  {
+   "id": "UClXIE26CH8oyaIX5a_vpPJg",
+   "name": "Wentworth Bros"
+  },
+  {
+   "id": "UC9OZkS1Mhl5UvKSiPrYqsxg",
+   "name": "WolfeyVGC"
+  }
+ ]
+}
